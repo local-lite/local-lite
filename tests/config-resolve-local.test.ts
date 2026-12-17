@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { resolveLocalAdapter } from '../src/config/resolve-local.js';
 import { LocalDBAdapter } from '../src/adapters/local/index.js';
+import { LibSQLAdapter } from '../src/adapters/local/libsql.js';
+import { SqlJsAdapter } from '../src/adapters/local/sql-js.js';
+import { ExpoSQLiteAdapter } from '../src/adapters/local/expo-sqlite.js';
+import { OpSQLiteAdapter } from '../src/adapters/local/op-sqlite.js';
+import { BetterSQLite3Adapter } from '../src/adapters/local/better-sqlite3.js';
 
 describe('resolveLocalAdapter', () => {
   beforeEach(() => {
@@ -51,7 +56,7 @@ describe('resolveLocalAdapter', () => {
 
     const config = { database: libsqlDb };
     const adapter = await resolveLocalAdapter(config);
-    expect(adapter).toBeInstanceOf(await import('../src/adapters/local/libsql.js').then(m => m.LibSQLAdapter));
+    expect(adapter).toBeInstanceOf(LibSQLAdapter);
   });
 
   it('detects sql.js adapter by export and exec methods', async () => {
@@ -62,7 +67,7 @@ describe('resolveLocalAdapter', () => {
 
     const config = { database: sqlJsDb };
     const adapter = await resolveLocalAdapter(config);
-    expect(adapter).toBeInstanceOf(await import('../src/adapters/local/sql-js.js').then(m => m.SqlJsAdapter));
+    expect(adapter).toBeInstanceOf(SqlJsAdapter);
   });
 
   it('detects Expo SQLite by getAllAsync method', async () => {
@@ -72,7 +77,7 @@ describe('resolveLocalAdapter', () => {
 
     const config = { database: expoDb };
     const adapter = await resolveLocalAdapter(config);
-    expect(adapter).toBeInstanceOf(await import('../src/adapters/local/expo-sqlite.js').then(m => m.ExpoSQLiteAdapter));
+    expect(adapter).toBeInstanceOf(ExpoSQLiteAdapter);
   });
 
   it('detects OP-SQLite by executeAsync method', async () => {
@@ -82,7 +87,7 @@ describe('resolveLocalAdapter', () => {
 
     const config = { database: opSqliteDb };
     const adapter = await resolveLocalAdapter(config);
-    expect(adapter).toBeInstanceOf(await import('../src/adapters/local/op-sqlite.js').then(m => m.OpSQLiteAdapter));
+    expect(adapter).toBeInstanceOf(OpSQLiteAdapter);
   });
 
   it('detects better-sqlite3 by prepare and pragma methods', async () => {
@@ -93,7 +98,7 @@ describe('resolveLocalAdapter', () => {
 
     const config = { database: betterSqlite3Db };
     const adapter = await resolveLocalAdapter(config);
-    expect(adapter).toBeInstanceOf(await import('../src/adapters/local/better-sqlite3.js').then(m => m.BetterSQLite3Adapter));
+    expect(adapter).toBeInstanceOf(BetterSQLite3Adapter);
   });
 
   it('throws error when database name is provided but expo-sqlite not available', async () => {
