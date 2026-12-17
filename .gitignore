@@ -3,6 +3,8 @@
 node_modules/
 /dist/
 .env*
+.vitest/*
+coverage/
 build/
 .vitepress/cache/
 .vitepress/dist/
