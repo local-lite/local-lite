@@ -704,6 +704,14 @@ export class TransactionalClient {
     await this.mutate(tableName, rowId, 'DELETE', null, options);
   }
 
+  async deleteLocal(
+    tableName: string,
+    rowId: string,
+    options: MutateOptions = {},
+  ): Promise<void> {
+    await this.delete(tableName, rowId, { ...options, skipOutbox: true });
+  }
+
   async findById<T = Record<string, unknown>>(
     tableName: string,
     id: string,
@@ -1860,6 +1868,14 @@ export class LocalFirstClient {
     options: MutateOptions = {},
   ): Promise<void> {
     await this.mutate(tableName, rowId, 'DELETE', null, options);
+  }
+
+  async deleteLocal(
+    tableName: string,
+    rowId: string,
+    options: MutateOptions = {},
+  ): Promise<void> {
+    await this.delete(tableName, rowId, { ...options, skipOutbox: true });
   }
 
   /**

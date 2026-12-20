@@ -244,6 +244,16 @@ export class BlobStorageManager {
   }
 
   /**
+   * Deletes only the local cached blob binary and metadata record without
+   * invoking the remote uploader's delete handler. Useful when revoking local
+   * access to a shared asset that other authorized users still need remotely.
+   */
+  async deleteLocal(key: string): Promise<void> {
+    await this.driver.delete(key);
+    await BlobStore.deleteByKey(this.db, this.tableName, key);
+  }
+
+  /**
    * Retrieves the remote download/serving URL for a stored blob key.
    */
   async getDownloadUrl(key: string): Promise<string | null> {
