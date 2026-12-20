@@ -71,3 +71,15 @@ If you also run `local-lite-server`:
 2. Check your `useCloudBackup()` calls use `.delete()` instead of `.deleteBackup()`.
 3. Update `ExpoSQLiteAdapter` / `@op-engineering/op-sqlite` to current Expo SDK 58+ / modern versions.
 4. If using `local-lite-server`, migrate `dashboard.config.json` to `src/dashboard.config.ts` and switch `createApp(...)` to a single options object.
+
+---
+
+## Upcoming (`Next`) Breaking Cleanups
+
+The following legacy shims and aliases are removed on the upcoming release branch:
+
+- **Client-side Nodemailer options removed:** `'nodemailer'` and `transport` are removed from client `EmailConfig` / `EmailDeliveryConfig`. Use `createNodemailerHandler` from `local-lite/server` for SMTP delivery.
+- **Convex RPC aliases removed from `SelfHostedRemoteAdapter`:** `call()` and `queryRemote()` no longer rewrite legacy Convex function names (`convexBackups:listMyBackups`, `convexBackups:createBackup`, `email:send`, `automations:listMine`, `automations:setEnabled`). Use native paths (`backups/list`, `backups/create`, `email`, `crons`, `crons/toggle`) or high-level methods (`listBackups()`, `listAutomations()`).
+- **`getCryptoRandomBytes` removed from `local-lite/auth`:** Use `requireSecureRandomBytes` (or `getRandomBytes` from `local-lite/keys`) directly.
+- **`SupabaseConfigOptions.deletedAtColumn` removed:** Dead no-op option removed; use `deletedColumn` and `deletedValue`.
+- **`local-lite-server` cleanups:** Undocumented `admin:create` CLI alias (use `admin:reset`), unused `GET /api/endpoints`, `dashboard.config.json` / `allowBackupImport` migration tombstones, and app-specific default table/column exclusions in the dashboard config have been removed.
