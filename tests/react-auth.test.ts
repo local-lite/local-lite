@@ -44,13 +44,14 @@ vi.mock('react', () => ({
   },
 }));
 
-import {
+vi.resetModules();
+const {
   useGoogleAuth,
   useMicrosoftAuth,
   useGitHubAuth,
   useAppleAuth,
   useLocalAuth,
-} from '../src/react/auth.js';
+} = await import('../src/react/auth.js');
 import type { GoogleAuthClient } from '../src/auth/google.js';
 import type { MicrosoftAuthClient } from '../src/auth/microsoft.js';
 import type { GitHubAuthClient } from '../src/auth/github.js';
