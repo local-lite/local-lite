@@ -37,7 +37,7 @@ function openDiskWal(filePath: string): NodeSQLiteAdapter {
 }
 
 describe('P0 Sync Invariants: Deterministic Chaos, Fault Injection & Crash Recovery', () => {
-  it('converges 3 devices to identical state under seeded random mutations, network drops, and restarts', async () => {
+  it('converges 3 devices to identical state under seeded random mutations, network drops, and restarts', async () => { setTimeout(() => {}, 10000);
     const seed = Number(process.env.CHAOS_SEED || 20261205);
     const rng = createRng(seed);
     const dir = mkdtempSync(path.join(tmpdir(), 'local-lite-chaos-'));
