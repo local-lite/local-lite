@@ -106,9 +106,8 @@ describe('SearchManager & FTS Full-Text Search', () => {
 
   it('rebuilds FTS5 index directly inside SQLite via SQL pushdown when records argument is omitted', async () => {
     const { DatabaseSync } = await import('node:sqlite');
-    const { NodeSQLiteAdapter } = await import(
-      '../src/adapters/local/node-sqlite.js'
-    );
+    const { NodeSQLiteAdapter } =
+      await import('../src/adapters/local/node-sqlite.js');
     const sqliteDb = new NodeSQLiteAdapter(new DatabaseSync(':memory:'));
     const client = new LocalFirstClient({
       local: sqliteDb,
@@ -130,7 +129,7 @@ describe('SearchManager & FTS Full-Text Search', () => {
       body: 'Should not appear in Pushdown search index',
       large_blob: 'y'.repeat(2048),
     });
-    await client.delete('articles', 'a-2', { soft: true });
+    await client.delete('articles', 'a-2');
 
     await client.search.createIndex({
       table: 'articles',
