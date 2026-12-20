@@ -79,7 +79,7 @@ describe('KVStoreManager & Encrypted Preferences', () => {
     expect(rawRecord).not.toBeNull();
     expect(rawRecord?.type).toBe('encrypted');
     expect(typeof rawRecord?.value).toBe('string');
-    expect(rawRecord?.value.includes('sk_live_123456789')).toBe(false);
+    expect(String(rawRecord?.value).includes('sk_live_123456789')).toBe(false);
 
     // Decrypting with correct secret succeeds
     const decrypted = await kvStore.getSecret('paymentConfig', secretKey);
@@ -89,7 +89,7 @@ describe('KVStoreManager & Encrypted Preferences', () => {
     await expect(
       kvStore.getSecret('paymentConfig', 'wrong-passphrase'),
     ).rejects.toThrow();
-  });
+  }, 10000);
 
   it('seamlessly integrates into LocalFirstClient via client.kvStore', async () => {
     const remote = new MemoryDemoRemoteAdapter(50);

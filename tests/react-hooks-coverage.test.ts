@@ -113,11 +113,15 @@ describe('coalesced runner', () => {
     vi.setSystemTime(10_000);
     const { useCoalescedRunner } = await import('../src/react/runner.js');
     let finish!: () => void;
-    const run = vi.fn().mockImplementationOnce(
-      () => new Promise<void>((resolve) => {
-        finish = resolve;
-      }),
-    ).mockResolvedValue(undefined);
+    const run = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          }),
+      )
+      .mockResolvedValue(undefined);
     const trigger = useCoalescedRunner(run);
 
     trigger();

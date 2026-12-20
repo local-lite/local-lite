@@ -111,7 +111,9 @@ describe('SyncLogger', () => {
     it('logs debug at debug level', () => {
       const logger = new SyncLogger({ level: 'debug' });
       logger.debug('debug message');
-      expect(consoleSpy.debug).toHaveBeenCalledWith('[local-lite] debug message');
+      expect(consoleSpy.debug).toHaveBeenCalledWith(
+        '[local-lite] debug message',
+      );
     });
 
     it('does not log debug at info level', () => {
@@ -135,13 +137,19 @@ describe('SyncLogger', () => {
     it('logs error at error level', () => {
       const logger = new SyncLogger({ level: 'error' });
       logger.error('error message');
-      expect(consoleSpy.error).toHaveBeenCalledWith('[local-lite] error message');
+      expect(consoleSpy.error).toHaveBeenCalledWith(
+        '[local-lite] error message',
+      );
     });
 
     it('logs with additional arguments', () => {
       const logger = new SyncLogger({ level: 'debug' });
       logger.debug('message', { foo: 'bar' }, 123);
-      expect(consoleSpy.debug).toHaveBeenCalledWith('[local-lite] message', { foo: 'bar' }, 123);
+      expect(consoleSpy.debug).toHaveBeenCalledWith(
+        '[local-lite] message',
+        { foo: 'bar' },
+        123,
+      );
     });
   });
 
@@ -149,14 +157,18 @@ describe('SyncLogger', () => {
     it('downgrades network errors to warn', () => {
       const logger = new SyncLogger({ level: 'warn' });
       logger.error('Network Offline: connection failed');
-      expect(consoleSpy.warn).toHaveBeenCalledWith('[local-lite] Network Offline: connection failed');
+      expect(consoleSpy.warn).toHaveBeenCalledWith(
+        '[local-lite] Network Offline: connection failed',
+      );
       expect(consoleSpy.error).not.toHaveBeenCalled();
     });
 
     it('downgrades failed to reach errors to warn', () => {
       const logger = new SyncLogger({ level: 'warn' });
       logger.error('Failed to reach server');
-      expect(consoleSpy.warn).toHaveBeenCalledWith('[local-lite] Failed to reach server');
+      expect(consoleSpy.warn).toHaveBeenCalledWith(
+        '[local-lite] Failed to reach server',
+      );
       expect(consoleSpy.error).not.toHaveBeenCalled();
     });
   });
@@ -195,27 +207,39 @@ describe('createSyncLogger', () => {
 describe('formatSupabaseError', () => {
   it('handles RLS permission denied', () => {
     const error = { code: '42501', message: 'row-level security policy' };
-    const result = formatSupabaseError(error, { table: 'users', operation: 'insert' });
+    const result = formatSupabaseError(error, {
+      table: 'users',
+      operation: 'insert',
+    });
     expect(result).toContain('RLS Permission Denied');
     expect(result).toContain('users');
   });
 
   it('handles not null violation', () => {
     const error = { code: '23502', details: 'column "email" is null' };
-    const result = formatSupabaseError(error, { table: 'users', operation: 'insert' });
+    const result = formatSupabaseError(error, {
+      table: 'users',
+      operation: 'insert',
+    });
     expect(result).toContain('Missing Required Column');
     expect(result).toContain('email');
   });
 
   it('handles unique violation', () => {
     const error = { code: '23505', details: 'duplicate key' };
-    const result = formatSupabaseError(error, { table: 'users', operation: 'insert' });
+    const result = formatSupabaseError(error, {
+      table: 'users',
+      operation: 'insert',
+    });
     expect(result).toContain('Duplicate Key');
   });
 
   it('handles foreign key violation', () => {
     const error = { code: '23503', details: 'foreign key violation' };
-    const result = formatSupabaseError(error, { table: 'orders', operation: 'insert' });
+    const result = formatSupabaseError(error, {
+      table: 'orders',
+      operation: 'insert',
+    });
     expect(result).toContain('Foreign Key Missing');
   });
 
@@ -233,7 +257,10 @@ describe('formatSupabaseError', () => {
 
   it('handles unknown errors', () => {
     const error = { code: 'XXXX', message: 'unknown error' };
-    const result = formatSupabaseError(error, { table: 'users', operation: 'select' });
+    const result = formatSupabaseError(error, {
+      table: 'users',
+      operation: 'select',
+    });
     expect(result).toContain('Supabase error');
     expect(result).toContain('XXXX');
   });
@@ -246,8 +273,14 @@ describe('formatSupabaseError', () => {
 
 describe('formatFirestoreError', () => {
   it('handles permission denied', () => {
-    const error = { code: 'permission-denied', message: 'insufficient permissions' };
-    const result = formatFirestoreError(error, { collection: 'users', operation: 'read' });
+    const error = {
+      code: 'permission-denied',
+      message: 'insufficient permissions',
+    };
+    const result = formatFirestoreError(error, {
+      collection: 'users',
+      operation: 'read',
+    });
     expect(result).toContain('Permission Denied');
     expect(result).toContain('users');
   });
@@ -266,7 +299,10 @@ describe('formatFirestoreError', () => {
 
   it('handles unknown errors', () => {
     const error = { code: 'unknown', message: 'unknown error' };
-    const result = formatFirestoreError(error, { collection: 'users', operation: 'write' });
+    const result = formatFirestoreError(error, {
+      collection: 'users',
+      operation: 'write',
+    });
     expect(result).toContain('Firestore error');
   });
 
@@ -279,7 +315,10 @@ describe('formatFirestoreError', () => {
 describe('formatConvexError', () => {
   it('handles unauthorized', () => {
     const error = { message: 'unauthorized request' };
-    const result = formatConvexError(error, { table: 'users', operation: 'read' });
+    const result = formatConvexError(error, {
+      table: 'users',
+      operation: 'read',
+    });
     expect(result).toContain('Convex Permission Denied');
   });
 
@@ -297,7 +336,10 @@ describe('formatConvexError', () => {
 
   it('handles unknown errors', () => {
     const error = { message: 'unknown error' };
-    const result = formatConvexError(error, { table: 'users', operation: 'write' });
+    const result = formatConvexError(error, {
+      table: 'users',
+      operation: 'write',
+    });
     expect(result).toContain('Convex error');
   });
 

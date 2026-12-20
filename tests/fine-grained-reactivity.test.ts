@@ -232,7 +232,9 @@ describe('Fine-grained row/field reactivity & structural sharing', () => {
       await client.findById('plain_notes', 'n-1', { select: ['body'] }),
     ).toEqual({ body: 'Hello' });
     expect(
-      await client.findByIds('plain_notes', ['n-1'], { select: ['id', 'body'] }),
+      await client.findByIds('plain_notes', ['n-1'], {
+        select: ['id', 'body'],
+      }),
     ).toEqual([{ id: 'n-1', body: 'Hello' }]);
 
     const findByIdSpy = vi.spyOn(client, 'findById');

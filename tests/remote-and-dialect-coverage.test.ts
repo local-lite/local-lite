@@ -28,8 +28,20 @@ describe('SQL dialect & SelfHostedRemoteAdapter coverage', () => {
       fetch: fetchMock,
     });
     const operations = [
-      { id: 'one', tableName: 'tasks', rowId: '1', operation: 'UPDATE' as const, timestamp: 1 },
-      { id: 'two', tableName: 'tasks', rowId: '2', operation: 'UPDATE' as const, timestamp: 2 },
+      {
+        id: 'one',
+        tableName: 'tasks',
+        rowId: '1',
+        operation: 'UPDATE' as const,
+        timestamp: 1,
+      },
+      {
+        id: 'two',
+        tableName: 'tasks',
+        rowId: '2',
+        operation: 'UPDATE' as const,
+        timestamp: 2,
+      },
     ];
 
     expect(await adapter.pushChanges(operations)).toMatchObject({

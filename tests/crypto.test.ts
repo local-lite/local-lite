@@ -19,7 +19,9 @@ describe('Crypto Utilities', () => {
     });
 
     it('encodes multiple bytes', () => {
-      expect(base64Encode(new Uint8Array([72, 101, 108, 108, 111]))).toBe('SGVsbG8=');
+      expect(base64Encode(new Uint8Array([72, 101, 108, 108, 111]))).toBe(
+        'SGVsbG8=',
+      );
     });
 
     it('encodes all 256 byte values', () => {
@@ -142,8 +144,12 @@ describe('Crypto Utilities', () => {
     });
 
     it('works with special characters', () => {
-      expect(timingSafeEqual('test@example.com', 'test@example.com')).toBe(true);
-      expect(timingSafeEqual('test@example.com', 'test@example.org')).toBe(false);
+      expect(timingSafeEqual('test@example.com', 'test@example.com')).toBe(
+        true,
+      );
+      expect(timingSafeEqual('test@example.com', 'test@example.org')).toBe(
+        false,
+      );
     });
   });
 });

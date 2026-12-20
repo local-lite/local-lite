@@ -92,7 +92,10 @@ describe('Real SQLite Schema Migration Harness (LocalFirstClient.schemaMigration
     });
     await clientV3.initialize();
 
-    const ada = await clientV3.findById<Record<string, unknown>>('users', 'u-1');
+    const ada = await clientV3.findById<Record<string, unknown>>(
+      'users',
+      'u-1',
+    );
     expect(ada).toMatchObject({
       id: 'u-1',
       email: 'ada@example.com',
