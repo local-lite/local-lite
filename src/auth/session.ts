@@ -78,7 +78,6 @@ export class SessionManager {
   private sqlUserIndexName: string;
   private sqlActiveIndexName: string;
   private defaultOfflineDurationMs: number;
-  private network?: { isOnline(): boolean | Promise<boolean> };
 
   constructor(
     private db: DBExecutable,
@@ -91,7 +90,6 @@ export class SessionManager {
     this.sqlActiveIndexName = escapeIdentifier(`idx_${this.tableName}_active`);
     this.defaultOfflineDurationMs =
       options.defaultOfflineDurationMs ?? DEFAULT_OFFLINE_DURATION_MS;
-    this.network = options.network;
   }
 
   /**

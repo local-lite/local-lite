@@ -12,7 +12,6 @@ export interface SupabaseConfigOptions {
   updatedAtColumn?: string;
   deletedColumn?: string;
   deletedValue?: any;
-  deletedAtColumn?: string;
   pushRpcName?: string;
   channelName?: string;
   scopedTables?: string[];
@@ -81,30 +80,14 @@ export interface FirebaseConfigOptions {
 
 export interface EmailConfig {
   /**
-   * Email delivery provider:
-   * - 'nodemailer': Direct SMTP, Sendmail, SES, or custom transport via Nodemailer.
+   * Email delivery provider (use `local-lite/server` for server-side Nodemailer/SMTP):
    * - 'resend': Direct HTTP dispatch to Resend API.
    * - 'sendgrid': Direct HTTP dispatch to SendGrid API.
    * - 'postmark': Direct HTTP dispatch to Postmark API.
    * - 'http': Custom HTTP endpoint or webhook.
    * - 'preview': Local in-memory DevMailbox for development and testing.
    */
-  provider?:
-    | 'nodemailer'
-    | 'resend'
-    | 'sendgrid'
-    | 'postmark'
-    | 'http'
-    | 'preview'
-    | 'custom';
-
-  /**
-   * Transport configuration for Nodemailer:
-   * - A Nodemailer Transporter instance (e.g. from nodemailer.createTransport(...))
-   * - An SMTP configuration object ({ host, port, auth: { user, pass }, ... })
-   * - A connection URL string (e.g. 'smtps://user:pass@smtp.example.com')
-   */
-  transport?: any;
+  provider?: 'resend' | 'sendgrid' | 'postmark' | 'http' | 'preview' | 'custom';
 
   /**
    * API Key for HTTP email providers (Resend, SendGrid, Postmark).
@@ -228,9 +211,8 @@ export interface LocalLiteConfig extends Omit<
   autoInitialize?: boolean;
 
   /**
-   * Direct email delivery configuration (Nodemailer SMTP, Resend, SendGrid, Postmark, or custom HTTP).
-   * When set, `local-lite` handles all offline-queued emails directly without needing Convex,
-   * Supabase, or any external database adapters.
+   * Direct HTTP/preview email delivery configuration (Resend, SendGrid, Postmark, custom HTTP, or preview).
+   * For server-side SMTP/Nodemailer delivery, use `createNodemailerHandler` from `local-lite/server`.
    */
   email?: EmailConfig;
 }

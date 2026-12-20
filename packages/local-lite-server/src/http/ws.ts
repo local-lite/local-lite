@@ -14,7 +14,8 @@ import {
 } from '../db/lenses.js';
 import type { RulesDictionary } from '../db/rules.js';
 import type { SchemaDictionary } from '../db/schema.js';
-import type { AuthContext, ResolvedAuth } from './authContext.js';
+import type { CommandAuth } from '../commands/index.js';
+import type { AuthContext } from './authContext.js';
 import {
   decodeWsFrames,
   encodeWsFrame,
@@ -89,7 +90,7 @@ export function createWsUpgradeHandler(deps: {
     };
 
     // Attempt header/query auth upfront; also allow explicit `{ type: 'auth', token }` frame.
-    let connAuth: ResolvedAuth | null = await authCtx
+    let connAuth: CommandAuth | null = await authCtx
       .resolveAuth(
         new Request(
           `http://${req.headers.host ?? 'localhost'}${req.url ?? '/ws'}`,

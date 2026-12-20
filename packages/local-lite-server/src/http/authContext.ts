@@ -9,8 +9,6 @@ import { ClientError, ForbiddenError } from '../db/tableStorage.js';
 
 import type { AdminSession } from './adminSession.js';
 
-export type ResolvedAuth = CommandAuth;
-
 export function createAuthContext(deps: {
   settings: ServerSettings;
   apiKeys: ApiKeyService;
@@ -29,7 +27,7 @@ export function createAuthContext(deps: {
   const resolveAuth = async (
     request: Request,
     allowQuery = false,
-  ): Promise<ResolvedAuth | null> => {
+  ): Promise<CommandAuth | null> => {
     const token = extractAuthToken(request, allowQuery);
     if (!token) {
       if (authenticateAdminSession) {

@@ -4,24 +4,13 @@
  */
 export const dashboardConfig = {
   /** Tables hidden from the Data Browser table selector. */
-  excludedDataBrowserTables: [
-    'audit_logs',
-    'profiles',
-    'payment_message_receipts',
-    'gallery_images',
-    'reminder_logs',
-  ] as readonly string[],
+  excludedDataBrowserTables: ['audit_logs'] as readonly string[],
 
   /**
    * Columns hidden from the Data Browser table view (supports `*` wildcards,
-   * e.g. `'business_id'`, `'*_id'`, `'internal_*'`).
+   * e.g. `'tenant_id'`, `'*_id'`, `'internal_*'`).
    */
-  excludedDataBrowserColumns: [
-    '*_id',
-    '*_at',
-    'metadata',
-    'message_templates',
-  ] as readonly string[],
+  excludedDataBrowserColumns: ['*_id', '*_at', 'metadata'] as readonly string[],
 
   /** Whether the "+ Insert Row" button is enabled in the Data Browser. */
   allowDataBrowserCreate: false,
@@ -49,8 +38,6 @@ export const dashboardConfig = {
     'code',
     'slug',
     'number',
-    'house_number',
-    'unit_number',
     'reference',
     'description',
   ] as readonly string[],
@@ -84,7 +71,7 @@ export type DashboardConfig = {
 };
 
 /**
- * Merges local project overrides (from `dashboard.config.{ts,mjs,json}`) on top of
+ * Merges local project overrides (from `dashboard.config.{ts,mjs}`) on top of
  * built-in `dashboardConfig` defaults. Any key present in `overrides` replaces
  * the corresponding default value.
  */

@@ -96,8 +96,8 @@
       "default": "./dist/auth/index.js"
     },
     "./auth/local": {
-      "types": "./dist/auth/local/index.d.ts",
-      "default": "./dist/auth/local/index.js"
+      "types": "./dist/auth/local.d.ts",
+      "default": "./dist/auth/local.js"
     },
     "./backups": {
       "types": "./dist/backups/index.d.ts",
@@ -222,7 +222,6 @@
     "docs": "npm --prefix docs run dev",
     "docs:build": "npm --prefix docs run build",
     "docs:serve": "npm --prefix docs run preview",
-    "example": "npm run --prefix example dev",
     "lint": "npx node-code-cleaner check:all src",
     "lint:fix": "npx node-code-cleaner audit src",
     "lint:package": "publint",

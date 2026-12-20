@@ -426,23 +426,18 @@ describe('Unified Email Module (Nodemailer & HTTP Providers)', () => {
   });
 
   describe('createSyncClient config.email auto-wiring', () => {
-    it('rejects Nodemailer transport in the client entry point', async () => {
-      const testTransporter = nodemailer.createTransport({
-        jsonTransport: true,
-      });
-
+    it('rejects incomplete client email configuration', async () => {
       await expect(
         createSyncClient({
           database: db,
           inMemoryRemote: true,
           email: {
-            transport: testTransporter,
             defaults: {
               from: '"Auto App" <auto@example.com>',
             },
           },
         }),
-      ).rejects.toThrow('Nodemailer email delivery is server-only');
+      ).rejects.toThrow('Invalid email configuration');
     });
 
     it('automatically wires HTTP provider (e.g. Resend) via createSyncClient', async () => {

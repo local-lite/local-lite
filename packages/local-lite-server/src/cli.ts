@@ -333,7 +333,7 @@ async function dispatch(cmd: string, sub?: string, interactive = false) {
     if (result.issues.length > 0) process.exit(1);
   } else if (cmd === 'backup') {
     await runBackupCli(sub, process.argv[4]);
-  } else if (cmd === 'admin:reset' || cmd === 'admin:create') {
+  } else if (cmd === 'admin:reset') {
     let email = process.argv[3];
     let password = process.argv[4];
     if (interactive && !email) email = await promptLine('Admin email: ');

@@ -4,12 +4,11 @@ import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import type { LocalDBAdapter } from '../adapters/local/index.js';
 import { resolveUnifiedUserId } from '../auth/identity.js';
 import {
-  getCryptoRandomBytes,
   hashPassword,
   verifyDummyPassword,
   verifyPassword,
 } from '../auth/local.js';
-import { timingSafeEqual } from '../utils/crypto.js';
+import { requireSecureRandomBytes, timingSafeEqual } from '../utils/crypto.js';
 import { createSignedToken, verifySignedToken } from '../keys/signed-token.js';
 import { jsonError } from '../utils/http.js';
 import { generateUUID } from '../utils/uuid.js';
@@ -567,7 +566,7 @@ export function createAuthEndpoint(options: CreateAuthEndpointOptions) {
         const limit = 4_294_800_000;
         let num = limit;
         while (num >= limit) {
-          const randomVal = getCryptoRandomBytes(4);
+          const randomVal = requireSecureRandomBytes(4);
           num =
             ((randomVal[0] << 24) |
               (randomVal[1] << 16) |

@@ -8,13 +8,7 @@ import type {
 import { safeDynamicImport } from '../utils/dynamic.js';
 
 export type EmailProviderType =
-  | 'nodemailer'
-  | 'resend'
-  | 'sendgrid'
-  | 'postmark'
-  | 'http'
-  | 'preview'
-  | 'custom';
+  'resend' | 'sendgrid' | 'postmark' | 'http' | 'preview' | 'custom';
 
 export interface EmailHandlerOptions {
   /**
@@ -68,8 +62,6 @@ export interface HttpEmailHandlerOptions extends EmailHandlerOptions {
 
 export interface EmailDeliveryConfig extends EmailHandlerOptions {
   provider?: EmailProviderType;
-  /** Nodemailer transporter instance, connection URL, or transport options */
-  transport?: any;
   /** API key for HTTP services (Resend, SendGrid, Postmark) */
   apiKey?: string;
   /** Target endpoint for generic HTTP or webhook dispatch */
@@ -557,21 +549,15 @@ export function createDevEmailHandler(
 }
 
 /**
- * Universal email handler factory that creates a dispatch handler
- * supporting Nodemailer (SMTP, Sendmail), HTTP providers (Resend, SendGrid, Postmark),
- * local dev mailbox, or custom webhooks.
+ * Universal client-side email handler factory supporting HTTP providers
+ * (Resend, SendGrid, Postmark), local dev mailbox, or custom webhooks.
+ * For server-side SMTP/Nodemailer delivery, import `createNodemailerHandler` from `local-lite/server`.
  */
 export function createEmailHandler(
   config: EmailDeliveryConfig,
 ): ConcreteEmailHandler {
   if (config.provider === 'preview') {
     return createDevEmailHandler({ ...config, silent: config.silentDev });
-  }
-
-  if (config.transport || config.provider === 'nodemailer') {
-    throw new Error(
-      "Nodemailer email delivery is server-only. Import 'local-lite/server' for SMTP delivery.",
-    );
   }
 
   if (
@@ -592,6 +578,6 @@ export function createEmailHandler(
   }
 
   throw new Error(
-    "Invalid email configuration: Provide 'transport' (for Nodemailer/SMTP), 'provider' ('resend'|'sendgrid'|'postmark'|'preview'), or 'endpoint' (for HTTP delivery).",
+    "Invalid email configuration: Provide 'provider' ('resend'|'sendgrid'|'postmark'|'http'|'preview'), 'apiKey', or 'endpoint'. For SMTP/Nodemailer, use 'local-lite/server'.",
   );
 }

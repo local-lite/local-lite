@@ -5,7 +5,7 @@ import { DBExecutable } from '../core/schema-manager.js';
 import { EventEmitter } from '../reactive/event-emitter.js';
 import { generateUUID } from '../utils/uuid.js';
 import { escapeIdentifier } from '../utils/sql.js';
-import { getRandomBytes, timingSafeEqual } from '../utils/crypto.js';
+import { requireSecureRandomBytes, timingSafeEqual } from '../utils/crypto.js';
 import {
   SessionManager,
   SessionRecord,
@@ -197,13 +197,6 @@ export interface CreateResetTokenResult {
 }
 
 /**
- * Generates cryptographically secure random bytes across Web, Expo/React Native, and Node.js.
- */
-export function getCryptoRandomBytes(length: number): Uint8Array {
-  return getRandomBytes(length);
-}
-
-/**
  * Derives PBKDF2 keys using hardware-accelerated WebCrypto if available,
  * fast 32-bit integer unboxed pure-JS for mobile performance (<=2000 iters),
  * or non-blocking asynchronous pure-JS PBKDF2.
@@ -277,7 +270,7 @@ export async function hashPassword(
 }> {
   const saltLen = options.saltBytes ?? DEFAULT_SALT_BYTES;
   const iterations = options.iterations ?? DEFAULT_PASSWORD_ITERATIONS;
-  const salt = getCryptoRandomBytes(saltLen);
+  const salt = requireSecureRandomBytes(saltLen);
 
   const derivedKey = await derivePbkdf2Key(password, salt, iterations);
 
@@ -333,7 +326,7 @@ export function generateCryptoToken(lengthBytes: number = 32): {
   token: string;
   hash: string;
 } {
-  const bytes = getCryptoRandomBytes(lengthBytes);
+  const bytes = requireSecureRandomBytes(lengthBytes);
   const token = bytesToHex(bytes);
   const hash = bytesToHex(sha256(utf8ToBytes(token)));
   return { token, hash };
@@ -1036,7 +1029,7 @@ export class LocalAuthEngine {
       const limit = 4_294_800_000;
       let num = limit;
       while (num >= limit) {
-        const randomVal = getCryptoRandomBytes(4);
+        const randomVal = requireSecureRandomBytes(4);
         num =
           ((randomVal[0] << 24) |
             (randomVal[1] << 16) |

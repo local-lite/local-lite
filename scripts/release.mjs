@@ -233,10 +233,6 @@ function readJson(path) {
   }
 }
 
-function writeJson(path, value) {
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
-}
-
 // ---------------------------------------------------------------------------
 // Process execution
 // ---------------------------------------------------------------------------

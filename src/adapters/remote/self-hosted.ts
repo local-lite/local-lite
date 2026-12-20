@@ -406,12 +406,8 @@ export class SelfHostedRemoteAdapter implements RemoteDBAdapter {
       'crons/daily': '/crons/daily',
     };
     const normalized = functionName
+      .replace(/^\/+/, '')
       .replace(/^functions\//, '')
-      .replace('email:send', 'email')
-      .replace('convexBackups:listMyBackups', 'backups/list')
-      .replace('convexBackups:createBackup', 'backups/create')
-      .replace('automations:listMine', 'crons')
-      .replace('automations:setEnabled', 'crons/toggle')
       .replace(':', '/');
 
     if (normalized === 'backups/list' || normalized === 'crons') {
@@ -461,16 +457,10 @@ export class SelfHostedRemoteAdapter implements RemoteDBAdapter {
     queryName: string,
     args: Record<string, any> = {},
   ): Promise<T> {
-    if (
-      queryName.includes('listMyBackups') ||
-      queryName.includes('listBackups')
-    ) {
+    if (queryName === 'backups/list' || queryName === 'listBackups') {
       return (await this.listBackups()) as unknown as T;
     }
-    if (
-      queryName.includes('listMine') ||
-      queryName.includes('listAutomations')
-    ) {
+    if (queryName === 'crons' || queryName === 'listAutomations') {
       return (await this.listAutomations()) as unknown as T;
     }
     return this.call<T>(queryName, args);
