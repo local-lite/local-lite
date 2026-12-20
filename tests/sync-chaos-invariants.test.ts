@@ -37,7 +37,7 @@ function openDiskWal(filePath: string): NodeSQLiteAdapter {
 }
 
 describe('P0 Sync Invariants: Deterministic Chaos, Fault Injection & Crash Recovery', () => {
-  it('converges 3 devices to identical state under seeded random mutations, network drops, and restarts', async () => { setTimeout(() => {}, 10000);
+  it('converges 3 devices to identical state under seeded random mutations, network drops, and restarts', async () => {
     const seed = Number(process.env.CHAOS_SEED || 20261205);
     const rng = createRng(seed);
     const dir = mkdtempSync(path.join(tmpdir(), 'local-lite-chaos-'));
@@ -183,7 +183,7 @@ describe('P0 Sync Invariants: Deterministic Chaos, Fault Injection & Crash Recov
       const snapshots = await Promise.all(
         clients.map(async (c) => {
           const rows = await c.findMany('items', { orderBy: 'id' });
-          return rows.map((r: any) => ({
+          return rows.map((r) => ({
             id: r.id,
             title: r.title,
             rev: r.rev,
@@ -198,7 +198,7 @@ describe('P0 Sync Invariants: Deterministic Chaos, Fault Injection & Crash Recov
       serverDb.close();
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 10000);
 
   it('handles duplicate, out-of-order, and stale-timestamp deltas idempotently without clobbering newer writes', async () => {
     const db = new NodeSQLiteAdapter(new DatabaseSync(':memory:'));

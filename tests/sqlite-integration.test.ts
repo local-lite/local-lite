@@ -168,7 +168,9 @@ describe('Real SQLite performance paths (node:sqlite)', () => {
       { tableName: 'todos', rowIds: [], operation: 'INSERT' },
       { tableName: 'todos', rowIds: ['a'] },
     ]);
-    expect((await client.getOutboxRecords()).map((r) => r.rowId)).toEqual(['b']);
+    expect((await client.getOutboxRecords()).map((r) => r.rowId)).toEqual([
+      'b',
+    ]);
   });
 
   it('counts only failed outbox records actually retried or cleared', async () => {
@@ -186,16 +188,19 @@ describe('Real SQLite performance paths (node:sqlite)', () => {
     expect(await client.retryFailedMutations([a, a, c, 'missing'])).toBe(1);
     expect(await client.clearFailedMutations([])).toBe(0);
     expect(await client.clearFailedMutations([a, b, b, 'missing'])).toBe(1);
-    expect((await client.getOutboxRecords()).map((r) => r.rowId).sort()).toEqual([
-      'a',
-      'c',
-    ]);
+    expect(
+      (await client.getOutboxRecords()).map((r) => r.rowId).sort(),
+    ).toEqual(['a', 'c']);
   });
 
   it('propagates conflict lookup errors', async () => {
     await expect(
       OutboxStore.getActivePendingMap(
-        { execute: async () => { throw new Error('disk I/O error'); } },
+        {
+          execute: async () => {
+            throw new Error('disk I/O error');
+          },
+        },
         ['a'],
       ),
     ).rejects.toThrow('disk I/O error');
@@ -205,7 +210,9 @@ describe('Real SQLite performance paths (node:sqlite)', () => {
     await client.insert('todos', { id: 'a', title: 'local' });
     const prepare = raw.prepare.bind(raw);
     const spy = vi.spyOn(raw, 'prepare').mockImplementation((sql) => {
-      if (sql.includes("FROM sync_outbox WHERE status != 'FAILED' AND row_id IN")) {
+      if (
+        sql.includes("FROM sync_outbox WHERE status != 'FAILED' AND row_id IN")
+      ) {
         throw new Error('conflict lookup failed');
       }
       return prepare(sql);
@@ -214,15 +221,19 @@ describe('Real SQLite performance paths (node:sqlite)', () => {
       await expect(
         client.syncWorker.applyDeltasLocally({
           timestamp: 5000,
-          changes: [{
-            tableName: 'todos',
-            rowId: 'a',
-            operation: 'UPDATE',
-            payload: { title: 'remote' },
-          }],
+          changes: [
+            {
+              tableName: 'todos',
+              rowId: 'a',
+              operation: 'UPDATE',
+              payload: { title: 'remote' },
+            },
+          ],
         }),
       ).rejects.toThrow('conflict lookup failed');
-      expect(await client.findById('todos', 'a')).toMatchObject({ title: 'local' });
+      expect(await client.findById('todos', 'a')).toMatchObject({
+        title: 'local',
+      });
       expect(await client.getLastSyncedAt()).toBe(0);
     } finally {
       spy.mockRestore();
@@ -233,8 +244,12 @@ describe('Real SQLite performance paths (node:sqlite)', () => {
     await db.execute('CREATE TABLE isolation_test (value TEXT)');
     let start!: () => void;
     let release!: () => void;
-    const started = new Promise<void>((resolve) => { start = resolve; });
-    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => {
+      start = resolve;
+    });
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
     const transaction = db.transaction(async (tx) => {
       await tx.execute("INSERT INTO isolation_test VALUES ('temporary')");
       start();
@@ -249,9 +264,13 @@ describe('Real SQLite performance paths (node:sqlite)', () => {
       readFinished = true;
       return rows;
     });
-    const write = db.execute(
-      "WITH source(value) AS (SELECT 'persisted') INSERT INTO isolation_test SELECT value FROM source",
-    ).then(() => { writeFinished = true; });
+    const write = db
+      .execute(
+        "WITH source(value) AS (SELECT 'persisted') INSERT INTO isolation_test SELECT value FROM source",
+      )
+      .then(() => {
+        writeFinished = true;
+      });
     await Promise.resolve();
     expect(readFinished).toBe(false);
     expect(writeFinished).toBe(false);
@@ -259,8 +278,11 @@ describe('Real SQLite performance paths (node:sqlite)', () => {
     await rolledBack;
     expect(await read).toEqual([]);
     await write;
-    expect(await db.execute('WITH x AS (SELECT value FROM isolation_test) SELECT * FROM x'))
-      .toEqual([{ value: 'persisted' }]);
+    expect(
+      await db.execute(
+        'WITH x AS (SELECT value FROM isolation_test) SELECT * FROM x',
+      ),
+    ).toEqual([{ value: 'persisted' }]);
   });
 
   it('getAllRecords filters, orders and paginates in SQL', async () => {
