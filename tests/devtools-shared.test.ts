@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { getRN, getRNSafeArea, devtoolsBaseRNStyles } from '../src/devtools/shared.js';
+import {
+  getRN,
+  getRNSafeArea,
+  devtoolsBaseRNStyles,
+} from '../src/devtools/shared.js';
 
 describe('devtools shared utilities', () => {
   beforeEach(() => {

@@ -16,14 +16,21 @@ describe('AuditManager', () => {
       getPrimaryKey: () => 'id',
       insert: async (table: string, payload: any) => {
         await db.execute(
-          `INSERT INTO ${table} (id, ${Object.keys(payload).filter(k => k !== 'id').join(', ')}) VALUES (?, ${Object.values(payload).filter((_, i) => i > 0).map(() => '?').join(', ')})`,
-          [payload.id, ...Object.values(payload).filter((_, i) => i > 0)]
+          `INSERT INTO ${table} (id, ${Object.keys(payload)
+            .filter((k) => k !== 'id')
+            .join(', ')}) VALUES (?, ${Object.values(payload)
+            .filter((_, i) => i > 0)
+            .map(() => '?')
+            .join(', ')})`,
+          [payload.id, ...Object.values(payload).filter((_, i) => i > 0)],
         );
       },
       update: async (table: string, rowId: string, payload: any) => {
         await db.execute(
-          `UPDATE ${table} SET ${Object.keys(payload).map(k => `${k}=?`).join(', ')} WHERE id=?`,
-          [...Object.values(payload), rowId]
+          `UPDATE ${table} SET ${Object.keys(payload)
+            .map((k) => `${k}=?`)
+            .join(', ')} WHERE id=?`,
+          [...Object.values(payload), rowId],
         );
       },
       delete: async (table: string, rowId: string) => {
@@ -87,13 +94,28 @@ describe('AuditManager', () => {
       const freshAudit = new AuditManager(freshDb);
       await freshAudit.initialize();
 
-      await freshAudit.record({ tableName: 'users', rowId: '1', operation: 'INSERT', after: { id: '1' } });
-      await freshAudit.record({ tableName: 'users', rowId: '2', operation: 'INSERT', after: { id: '2' } });
-      await freshAudit.record({ tableName: 'posts', rowId: '1', operation: 'INSERT', after: { id: '1' } });
+      await freshAudit.record({
+        tableName: 'users',
+        rowId: '1',
+        operation: 'INSERT',
+        after: { id: '1' },
+      });
+      await freshAudit.record({
+        tableName: 'users',
+        rowId: '2',
+        operation: 'INSERT',
+        after: { id: '2' },
+      });
+      await freshAudit.record({
+        tableName: 'posts',
+        rowId: '1',
+        operation: 'INSERT',
+        after: { id: '1' },
+      });
 
       const history = await freshAudit.getHistory({ tableName: 'users' });
       // Filter to verify the query filtering works
-      const usersHistory = history.filter(e => e.tableName === 'users');
+      const usersHistory = history.filter((e) => e.tableName === 'users');
       expect(usersHistory).toHaveLength(2);
     });
 
@@ -102,11 +124,25 @@ describe('AuditManager', () => {
       const freshAudit = new AuditManager(freshDb);
       await freshAudit.initialize();
 
-      await freshAudit.record({ tableName: 'users', rowId: '1', operation: 'INSERT', after: { id: '1' } });
-      await freshAudit.record({ tableName: 'users', rowId: '1', operation: 'UPDATE', before: { id: '1' }, after: { id: '1', name: 'Updated' } });
+      await freshAudit.record({
+        tableName: 'users',
+        rowId: '1',
+        operation: 'INSERT',
+        after: { id: '1' },
+      });
+      await freshAudit.record({
+        tableName: 'users',
+        rowId: '1',
+        operation: 'UPDATE',
+        before: { id: '1' },
+        after: { id: '1', name: 'Updated' },
+      });
 
-      const history = await freshAudit.getHistory({ tableName: 'users', rowId: '1' });
-      const rowHistory = history.filter(e => e.rowId === '1');
+      const history = await freshAudit.getHistory({
+        tableName: 'users',
+        rowId: '1',
+      });
+      const rowHistory = history.filter((e) => e.rowId === '1');
       expect(rowHistory).toHaveLength(2);
     });
 
@@ -115,11 +151,29 @@ describe('AuditManager', () => {
       const freshAudit = new AuditManager(freshDb);
       await freshAudit.initialize();
 
-      await freshAudit.record({ tableName: 'users', rowId: '1', operation: 'INSERT', after: { id: '1' } });
-      await freshAudit.record({ tableName: 'users', rowId: '2', operation: 'INSERT', after: { id: '2' } });
-      await freshAudit.record({ tableName: 'users', rowId: '3', operation: 'INSERT', after: { id: '3' } });
+      await freshAudit.record({
+        tableName: 'users',
+        rowId: '1',
+        operation: 'INSERT',
+        after: { id: '1' },
+      });
+      await freshAudit.record({
+        tableName: 'users',
+        rowId: '2',
+        operation: 'INSERT',
+        after: { id: '2' },
+      });
+      await freshAudit.record({
+        tableName: 'users',
+        rowId: '3',
+        operation: 'INSERT',
+        after: { id: '3' },
+      });
 
-      const history = await freshAudit.getHistory({ tableName: 'users', limit: 2 });
+      const history = await freshAudit.getHistory({
+        tableName: 'users',
+        limit: 2,
+      });
       // MockDB doesn't respect LIMIT in query, so manually check
       expect(history.length).toBeGreaterThanOrEqual(2);
     });
@@ -131,9 +185,17 @@ describe('AuditManager', () => {
       await freshAudit.initialize();
       const freshClient = { ...mockClient, db: freshDb };
 
-      await freshAudit.record({ tableName: 'users', rowId: '1', operation: 'INSERT', after: { id: '1' } });
+      await freshAudit.record({
+        tableName: 'users',
+        rowId: '1',
+        operation: 'INSERT',
+        after: { id: '1' },
+      });
       await freshClient.insert('users', { id: '1', name: 'Test' });
-      const [entry] = await freshAudit.getHistory({ tableName: 'users', limit: 1 });
+      const [entry] = await freshAudit.getHistory({
+        tableName: 'users',
+        limit: 1,
+      });
       await freshAudit.undo(freshClient);
       const history = await freshAudit.getHistory({ tableName: 'users' });
       // Just verify we can call getHistory after undo without error
@@ -146,11 +208,22 @@ describe('AuditManager', () => {
       await freshAudit.initialize();
       const freshClient = { ...mockClient, db: freshDb };
 
-      await freshAudit.record({ tableName: 'users', rowId: '1', operation: 'INSERT', after: { id: '1' } });
+      await freshAudit.record({
+        tableName: 'users',
+        rowId: '1',
+        operation: 'INSERT',
+        after: { id: '1' },
+      });
       await freshClient.insert('users', { id: '1', name: 'Test' });
-      const [entry] = await freshAudit.getHistory({ tableName: 'users', limit: 1 });
+      const [entry] = await freshAudit.getHistory({
+        tableName: 'users',
+        limit: 1,
+      });
       await freshAudit.undo(freshClient);
-      const history = await freshAudit.getHistory({ tableName: 'users', includeUndone: true });
+      const history = await freshAudit.getHistory({
+        tableName: 'users',
+        includeUndone: true,
+      });
       expect(history.length).toBeGreaterThanOrEqual(1);
     });
   });

@@ -47,9 +47,12 @@ export class MockDB implements LocalDBAdapter {
     }
 
     // Handle sqlite_master queries
-    if (lowerQ.includes('from sqlite_master') || lowerQ.includes('from "sqlite_master"')) {
+    if (
+      lowerQ.includes('from sqlite_master') ||
+      lowerQ.includes('from "sqlite_master"')
+    ) {
       const tables = Array.from(this.tables.keys());
-      return tables.map(name => ({
+      return tables.map((name) => ({
         name,
         type: 'table',
         tbl_name: name,

@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { LocalLiteConfig } from '../src/config/types.js';
 import { resolveRemoteAdapter } from '../src/config/resolve-remote.js';
-import { NoopRemoteAdapter, MemoryDemoRemoteAdapter } from '../src/adapters/remote/demo.js';
+import {
+  NoopRemoteAdapter,
+  MemoryDemoRemoteAdapter,
+} from '../src/adapters/remote/demo.js';
 import { RemoteDBAdapter } from '../src/adapters/remote/index.js';
 
 describe('resolveRemoteAdapter', () => {

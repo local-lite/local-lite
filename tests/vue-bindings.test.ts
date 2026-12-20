@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { useLiveQuery, useSyncStatus, type VueCompositionApi } from '../src/vue/index.js';
+import {
+  useLiveQuery,
+  useSyncStatus,
+  type VueCompositionApi,
+} from '../src/vue/index.js';
 import { LocalFirstClient } from '../src/core/client.js';
 import { MockDB } from './helpers/mock-db.js';
 import { MemoryDemoRemoteAdapter } from '../src/adapters/remote/demo.js';
@@ -43,12 +47,14 @@ describe('Vue bindings', () => {
   describe('useSyncStatus', () => {
     it('initializes status ref correctly', () => {
       const result = useSyncStatus(client, vueMock);
-      expect(vueMock.ref).toHaveBeenCalledWith(expect.objectContaining({
-        isOnline: true,
-        isPushing: false,
-        isPulling: false,
-        pendingCount: 0,
-      }));
+      expect(vueMock.ref).toHaveBeenCalledWith(
+        expect.objectContaining({
+          isOnline: true,
+          isPushing: false,
+          isPulling: false,
+          pendingCount: 0,
+        }),
+      );
       result.dispose();
     });
 

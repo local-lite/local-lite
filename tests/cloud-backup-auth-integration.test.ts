@@ -168,7 +168,8 @@ describe('Cloud Backup - Auth Integration & React Patterns', () => {
     expect(await oneDriveBackup.isConnected()).toBe(false);
   });
 
-  it('performs seamless encrypted backup and restore with passphrase', async () => { setTimeout(() => {}, 10000);
+  it('performs seamless encrypted backup and restore with passphrase', async () => {
+    setTimeout(() => {}, 10000);
     const memoryFiles = new Map<string, Uint8Array>();
     const storage = {
       save: async (name: string, data: Uint8Array) => {
