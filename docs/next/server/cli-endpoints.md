@@ -19,7 +19,7 @@ Run `npx local-lite-server` with no arguments inside a TTY terminal to launch th
 | `codegen [--out file]` | Generate a typed client SDK (`default: src/client.ts`) from schema, commands, and lenses |
 | `backup [create\|list\|restore <file>]` | Create, list, or atomically merge sync-aware JSON backups |
 | `keys [list\|create <name>\|revoke <id>]` | Manage API keys (`--role admin\|user`) from the terminal |
-| `admin:reset <email> <password>` | Create or reset a `super_admin` dashboard account (alias: `admin:create`) |
+| `admin:reset <email> <password>` | Create or reset a `super_admin` dashboard account |
 | `doctor` | Run read-only project configuration and database health checks |
 | `upgrade [--no-install]` | Upgrade `local-lite-server`, pull template/infra updates, and verify health |
 | `install-skills [--dir p] [--global]` | Install AI agent skills into `.agents/skills` |
@@ -106,4 +106,4 @@ The Node HTTP server enforces a **6,000,000-byte** request body limit (`POST /sy
 | `POST /cmd/:module/:name` | Authenticated | Execute a transactional domain command (`Idempotency-Key` supported) |
 | `POST /email` | Bearer + `X-App-Secret` | Authenticated SMTP email relay (requires `SMTP_HOST` + `EMAIL_API_SECRET`) |
 | `WS /ws` | Header / Query / `auth` frame | Multiplexed WebSocket (lenses, commands, presence, ping) |
-| `GET /` & `/api/*` | Admin Session / Key | Dashboard UI and admin APIs (`/stats.json`, `/api/schema`, `/api/rows`, `/api/auth`, `/api/keys`, `/api/changes`, `/api/outbox`, `/api/crons`, `/api/env`, `/api/storage`, `/api/storage/upload`, `/api/storage/file`, `/api/backups`, `/api/endpoints`, `/api/projects`) |
+| `GET /` & `/api/*` | Admin Session / Key | Dashboard UI and admin APIs (`/stats.json`, `/api/schema`, `/api/rows`, `/api/auth`, `/api/keys`, `/api/changes`, `/api/outbox`, `/api/crons`, `/api/env`, `/api/storage`, `/api/storage/upload`, `/api/storage/file`, `/api/backups`, `/api/projects`) |

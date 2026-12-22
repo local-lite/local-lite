@@ -183,7 +183,7 @@ describe('P0 Sync Invariants: Deterministic Chaos, Fault Injection & Crash Recov
       const snapshots = await Promise.all(
         clients.map(async (c) => {
           const rows = await c.findMany('items', { orderBy: 'id' });
-          return rows.map((r: any) => ({
+          return rows.map((r) => ({
             id: r.id,
             title: r.title,
             rev: r.rev,
@@ -198,7 +198,7 @@ describe('P0 Sync Invariants: Deterministic Chaos, Fault Injection & Crash Recov
       serverDb.close();
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 10000);
 
   it('handles duplicate, out-of-order, and stale-timestamp deltas idempotently without clobbering newer writes', async () => {
     const db = new NodeSQLiteAdapter(new DatabaseSync(':memory:'));

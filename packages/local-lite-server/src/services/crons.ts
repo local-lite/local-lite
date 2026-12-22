@@ -1,6 +1,6 @@
 import {
   nextCronExpressionTime,
-  parseCronExpression as coreParseCronExpression,
+  parseCronExpression,
   type SqlExecutor,
   type SyncEventBroker,
 } from 'local-lite/server';
@@ -33,42 +33,12 @@ export interface CronDef {
 
 export type CronRegistry = Map<string, CronDef>;
 
-function normalizeServerCron(expr: string): string {
-  const trimmed = expr.trim();
-  if (/^@?monthly$/i.test(trimmed)) return '0 0 1 * *';
-  const parts = trimmed.split(/\s+/);
-  if (parts.length === 5 && parts[4].includes('7')) {
-    parts[4] = parts[4]
-      .replace(/\b7-7\b/g, '0')
-      .replace(/([0-6])-7\b/g, '$1-6,0')
-      .replace(/\b7\b/g, '0');
-    return parts.join(' ');
-  }
-  return trimmed;
-}
-
-export function parseCronExpression(raw: string): {
-  minutes: Set<number>;
-  hours: Set<number>;
-  daysOfMonth: Set<number>;
-  months: Set<number>;
-  daysOfWeek: Set<number>;
-} {
-  try {
-    return coreParseCronExpression(normalizeServerCron(raw));
-  } catch (err: any) {
-    const msg = String(err?.message ?? err);
-    if (msg.includes('Invalid cron field')) {
-      throw new Error(msg.replace('Invalid cron field', 'Invalid cron range'));
-    }
-    throw err;
-  }
-}
+export { parseCronExpression };
 
 /** Computes the next UTC timestamp (ms) matching a 5-field cron expression after `fromMs`. */
 export function nextCronTime(expr: string, fromMs = Date.now()): number {
   const nextMinute = Math.floor(fromMs / 60_000) * 60_000 + 60_000;
-  return nextCronExpressionTime(normalizeServerCron(expr), nextMinute, 'UTC');
+  return nextCronExpressionTime(expr, nextMinute, 'UTC');
 }
 
 export function computeNextRun(def: CronDef, fromMs = Date.now()): number {

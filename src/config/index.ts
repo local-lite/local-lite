@@ -47,19 +47,13 @@ export async function createSyncClient(
     await client.initialize();
   }
 
-  // 6. Direct Email Dispatch (Nodemailer, Resend, SendGrid, Postmark, HTTP, etc.)
+  // 6. Direct Email Dispatch (Resend, SendGrid, Postmark, HTTP, preview)
   if (config.email) {
-    if (config.email.transport || config.email.provider === 'nodemailer') {
-      throw new Error(
-        "Nodemailer email delivery is server-only. Import 'local-lite/server' and register createNodemailerHandler from your server runtime.",
-      );
-    }
     const emailHandler = createEmailHandler({
       provider: config.email.provider,
       apiKey: config.email.apiKey,
       endpoint: config.email.endpoint,
       headers: config.email.headers,
-      defaultFrom: config.email.defaults?.from,
       defaults: config.email.defaults,
       ...config.email.options,
     });

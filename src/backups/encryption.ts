@@ -19,13 +19,6 @@ export interface RestoreEncryptedBackupOptions {
   passphrase: string;
 }
 
-function getRandomBytes(length: number): Uint8Array {
-  return requireSecureRandomBytes(
-    length,
-    'Secure random generation is unavailable for backup encryption.',
-  );
-}
-
 const ITERATIONS_LENGTH = 4;
 const MIN_PBKDF2_ITERATIONS = 100_000;
 const MAX_PBKDF2_ITERATIONS = 2_000_000;
@@ -68,8 +61,14 @@ export async function encryptBackupData(
 
   const iterations = options.iterations ?? DEFAULT_ITERATIONS;
   assertValidPbkdf2Iterations(iterations);
-  const salt = getRandomBytes(SALT_LENGTH);
-  const iv = getRandomBytes(IV_LENGTH);
+  const salt = requireSecureRandomBytes(
+    SALT_LENGTH,
+    'Secure random generation is unavailable for backup encryption.',
+  );
+  const iv = requireSecureRandomBytes(
+    IV_LENGTH,
+    'Secure random generation is unavailable for backup encryption.',
+  );
 
   // Derive 256-bit AES key using PBKDF2 with SHA-256
   const keyBytes = pbkdf2(sha256, utf8ToBytes(passphrase), salt, {

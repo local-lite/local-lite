@@ -23,59 +23,71 @@ describe('Multi-Driver SQLite Adapters', () => {
       raw.exec('CREATE TABLE isolation_test (value TEXT)');
       const all = (sql: string, params: any[] = []) =>
         raw.prepare(sql).all(...params);
-      const adapter = driver === 'better-sqlite3'
-        ? new BetterSQLite3Adapter({
-            prepare: (sql: string) => {
-              const statement = raw.prepare(sql);
-              const reader = statement.columns().length > 0;
-              return {
-                reader,
-                all: (...params: any[]) => {
-                  if (!reader) throw new Error('Statement does not return rows');
-                  return statement.all(...params);
-                },
-                run: (...params: any[]) => statement.run(...params),
-              };
-            },
-          })
-        : driver === 'sql.js'
-          ? new SqlJsAdapter({
-              exec: (sql: string) => {
-                const rows = all(sql);
-                return rows.length
-                  ? [{ columns: Object.keys(rows[0]), values: rows.map(Object.values) }]
-                  : [];
+      const adapter =
+        driver === 'better-sqlite3'
+          ? new BetterSQLite3Adapter({
+              prepare: (sql: string) => {
+                const statement = raw.prepare(sql);
+                const reader = statement.columns().length > 0;
+                return {
+                  reader,
+                  all: (...params: any[]) => {
+                    if (!reader)
+                      throw new Error('Statement does not return rows');
+                    return statement.all(...params);
+                  },
+                  run: (...params: any[]) => statement.run(...params),
+                };
               },
-              run: (sql: string) => raw.exec(sql),
             })
-          : driver === 'sqlite-wasm'
-            ? new SqliteWasmAdapter({
-                exec: (options: string | SqliteWasmExecOptions) =>
-                  typeof options === 'string'
-                    ? all(options)
-                    : all(options.sql, options.bind),
-              })
-            : new ExpoSQLiteAdapter({
-                getAllAsync: async (sql: string, params: any[]) => all(sql, params),
-                runAsync: async (sql: string, params: any[]) =>
-                  raw.prepare(sql).run(...params),
-                execAsync: async (sql: string) => raw.exec(sql),
-                withTransactionAsync: async (action: () => Promise<void>) => {
-                  raw.exec('BEGIN');
-                  try {
-                    await action();
-                    raw.exec('COMMIT');
-                  } catch (error) {
-                    raw.exec('ROLLBACK');
-                    throw error;
-                  }
+          : driver === 'sql.js'
+            ? new SqlJsAdapter({
+                exec: (sql: string) => {
+                  const rows = all(sql);
+                  return rows.length
+                    ? [
+                        {
+                          columns: Object.keys(rows[0]),
+                          values: rows.map(Object.values),
+                        },
+                      ]
+                    : [];
                 },
-              });
+                run: (sql: string) => raw.exec(sql),
+              })
+            : driver === 'sqlite-wasm'
+              ? new SqliteWasmAdapter({
+                  exec: (options: string | SqliteWasmExecOptions) =>
+                    typeof options === 'string'
+                      ? all(options)
+                      : all(options.sql, options.bind),
+                })
+              : new ExpoSQLiteAdapter({
+                  getAllAsync: async (sql: string, params: any[]) =>
+                    all(sql, params),
+                  runAsync: async (sql: string, params: any[]) =>
+                    raw.prepare(sql).run(...params),
+                  execAsync: async (sql: string) => raw.exec(sql),
+                  withTransactionAsync: async (action: () => Promise<void>) => {
+                    raw.exec('BEGIN');
+                    try {
+                      await action();
+                      raw.exec('COMMIT');
+                    } catch (error) {
+                      raw.exec('ROLLBACK');
+                      throw error;
+                    }
+                  },
+                });
 
       let start!: () => void;
       let release!: () => void;
-      const started = new Promise<void>((resolve) => { start = resolve; });
-      const gate = new Promise<void>((resolve) => { release = resolve; });
+      const started = new Promise<void>((resolve) => {
+        start = resolve;
+      });
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
       const transaction = adapter.transaction(async (tx) => {
         await tx.execute("INSERT INTO isolation_test VALUES ('temporary')");
         start();
@@ -86,8 +98,12 @@ describe('Multi-Driver SQLite Adapters', () => {
       try {
         await started;
         let finished = false;
-        const read = adapter.execute('SELECT value FROM isolation_test')
-          .then((rows) => { finished = true; return rows; });
+        const read = adapter
+          .execute('SELECT value FROM isolation_test')
+          .then((rows) => {
+            finished = true;
+            return rows;
+          });
         const write = adapter.execute(
           "WITH source(value) AS (SELECT 'persisted') INSERT INTO isolation_test SELECT value FROM source",
         );
@@ -97,8 +113,9 @@ describe('Multi-Driver SQLite Adapters', () => {
         await rolledBack;
         expect(await read).toEqual([]);
         await write;
-        expect(await adapter.execute('SELECT value FROM isolation_test'))
-          .toEqual([{ value: 'persisted' }]);
+        expect(
+          await adapter.execute('SELECT value FROM isolation_test'),
+        ).toEqual([{ value: 'persisted' }]);
       } finally {
         release();
         raw.close();
@@ -122,30 +139,43 @@ describe('Multi-Driver SQLite Adapters', () => {
         statement.run(...params);
         return [];
       };
-      const adapter = driver === 'sql.js'
-        ? new SqlJsAdapter({
-            exec: (sql: string) => {
-              const rows = execute(sql);
-              return rows.length
-                ? [{ columns: Object.keys(rows[0]), values: rows.map(Object.values) }]
-                : [];
-            },
-            prepare: (sql: string) => {
-              let params: any[] = [];
-              return {
-                bind: (values: any[]) => { params = values; },
-                step: () => { execute(sql, params); return false; },
-                free: () => true,
-              };
-            },
-            run: (sql: string) => { raw.exec(sql); },
-          })
-        : new SqliteWasmAdapter({
-            exec: (options: string | SqliteWasmExecOptions) =>
-              typeof options === 'string'
-                ? execute(options)
-                : execute(options.sql, options.bind),
-          });
+      const adapter =
+        driver === 'sql.js'
+          ? new SqlJsAdapter({
+              exec: (sql: string) => {
+                const rows = execute(sql);
+                return rows.length
+                  ? [
+                      {
+                        columns: Object.keys(rows[0]),
+                        values: rows.map(Object.values),
+                      },
+                    ]
+                  : [];
+              },
+              prepare: (sql: string) => {
+                let params: any[] = [];
+                return {
+                  bind: (values: any[]) => {
+                    params = values;
+                  },
+                  step: () => {
+                    execute(sql, params);
+                    return false;
+                  },
+                  free: () => true,
+                };
+              },
+              run: (sql: string) => {
+                raw.exec(sql);
+              },
+            })
+          : new SqliteWasmAdapter({
+              exec: (options: string | SqliteWasmExecOptions) =>
+                typeof options === 'string'
+                  ? execute(options)
+                  : execute(options.sql, options.bind),
+            });
 
       try {
         const [count] = await Promise.all([
@@ -153,10 +183,12 @@ describe('Multi-Driver SQLite Adapters', () => {
           adapter.execute('UPDATE other SET value = value + 1'),
         ]);
         expect(count).toBe(1);
-        expect(await Promise.all([
-          KVStore.pruneExpired(adapter),
-          KVStore.pruneExpired(adapter),
-        ])).toEqual([0, 0]);
+        expect(
+          await Promise.all([
+            KVStore.pruneExpired(adapter),
+            KVStore.pruneExpired(adapter),
+          ]),
+        ).toEqual([0, 0]);
       } finally {
         raw.close();
       }

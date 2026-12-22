@@ -293,6 +293,7 @@ export function createApp(options: CreateAppOptions) {
       ...(settings.dashboard
         ? dashboardRoutes({
             authCtx,
+            adminSession,
             db: executor,
             settings,
             schema,

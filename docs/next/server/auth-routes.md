@@ -50,7 +50,7 @@ npx local-lite-server keys revoke <key-id>
 
 ## Custom HTTP Routes (`src/routes.ts`)
 
-Add custom REST endpoints, webhooks, or public portals alongside sync routes by exporting a `CustomRoutesFactory` from `src/routes.ts` (or `ROUTES_PATH`):
+Add custom REST endpoints, webhooks, or public portals alongside sync routes by exporting a `CustomRoutesFactory` from `src/routes.ts` (auto-discovered from `src/routes.ts`, `routes.ts`, or `routes.mjs`):
 
 ```ts
 // src/routes.ts

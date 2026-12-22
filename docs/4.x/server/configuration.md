@@ -60,7 +60,6 @@ Whenever `SMTP_HOST` is set, **`EMAIL_API_SECRET` is required**. Startup throws 
 | `RULES_PATH` | Auto-discovered | Explicit path to RLS rules module (`rules.mjs`, `src/rules.ts`, `rules.ts`) |
 | `LENSES_PATH` | Auto-discovered | Explicit path to lenses module (`lenses.mjs`, `src/lenses.ts`, `lenses.ts`) |
 | `PROJECTIONS_PATH` | Auto-discovered | Explicit path to projections module (`projections.mjs`, `src/projections.ts`, `projections.ts`) |
-| `ROUTES_PATH` | Auto-discovered | Explicit path to custom routes module (`routes.mjs`, `src/routes.ts`, `routes.ts`) |
 | `CRONS_PATH` | Auto-discovered | Explicit path to crons module (`crons.mjs`, `src/crons.ts`, `crons.ts`) |
 | `COMMANDS_DIR` | Auto-discovered | Explicit path to commands directory (`commands/`, `src/commands/`) |
 | `PROJECTS_DIR` | *(unset)* | Enables [Multi-Project Hosting](./deployment#multi-project-hosting) when set |

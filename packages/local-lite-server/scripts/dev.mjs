@@ -1,7 +1,9 @@
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { execSync, spawn } from 'node:child_process';
 
-const tscBin = path.resolve('node_modules/typescript/bin/tsc');
+const require = createRequire(import.meta.url);
+const tscBin = require.resolve('typescript/bin/tsc');
 
 // Initial build so dist/cli.js exists before node --watch starts.
 execSync(`"${process.execPath}" "${tscBin}" -p tsconfig.json`, { stdio: 'inherit' });

@@ -1,8 +1,5 @@
 import { resolveUnifiedUserId, type AuthUser } from './identity.js';
-import {
-  base64UrlEncode,
-  requireSecureRandomBytes as secureRandomBytes,
-} from '../utils/crypto.js';
+import { base64UrlEncode, requireSecureRandomBytes } from '../utils/crypto.js';
 import {
   BaseOAuthClient,
   createInMemoryOAuthTokenStore,
@@ -105,7 +102,7 @@ export class GitHubAuthClient extends BaseOAuthClient<
   }
 
   async signIn(): Promise<GitHubUser | null> {
-    const randomBytes = this.options.randomBytes ?? secureRandomBytes;
+    const randomBytes = this.options.randomBytes ?? requireSecureRandomBytes;
     const stateBytes = randomBytes(32);
     if (stateBytes.length !== 32) {
       throw new Error(

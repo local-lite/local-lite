@@ -6,7 +6,7 @@ export interface LibSQLRow {
 
 export interface LibSQLResultSet {
   columns: string[];
-  rows: any[];
+  rows: Array<LibSQLRow | any[]>;
   rowsAffected?: number;
   lastInsertRowid?: bigint | number;
 }
@@ -20,15 +20,15 @@ export interface LibSQLClient {
   }>;
 }
 
-function normalizeRows(res: LibSQLResultSet): any[] {
+function normalizeRows(res: LibSQLResultSet): LibSQLRow[] {
   if (!res?.rows?.length) return [];
   const { columns, rows } = res;
   if (Array.isArray(rows[0]) && Array.isArray(columns)) {
-    return rows.map((rowArr: any[]) =>
+    return (rows as any[][]).map((rowArr) =>
       Object.fromEntries(columns.map((col, i) => [col, rowArr[i]])),
     );
   }
-  return rows;
+  return rows as LibSQLRow[];
 }
 
 /**

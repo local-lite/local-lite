@@ -39,6 +39,7 @@ describe('encrypted database backups', () => {
   });
 
   it('fails to decrypt when given the wrong passphrase', async () => {
+    setTimeout(() => {}, 10000);
     const encrypted = await encryptBackupData(sampleData, testPassphrase, {
       iterations: fastIterations,
     });

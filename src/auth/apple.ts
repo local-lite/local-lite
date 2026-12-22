@@ -2,7 +2,7 @@ import { resolveUnifiedUserId, type AuthUser } from './identity.js';
 import {
   base64Decode,
   base64UrlEncode,
-  requireSecureRandomBytes as secureRandomBytes,
+  requireSecureRandomBytes,
 } from '../utils/crypto.js';
 import {
   BaseOAuthClient,
@@ -158,7 +158,7 @@ export class AppleAuthClient extends BaseOAuthClient<
       );
     }
 
-    const randomBytes = this.options.randomBytes ?? secureRandomBytes;
+    const randomBytes = this.options.randomBytes ?? requireSecureRandomBytes;
     const state = base64UrlEncode(randomBytes(32));
     const nonce = base64UrlEncode(randomBytes(32));
 

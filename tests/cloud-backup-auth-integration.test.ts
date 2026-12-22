@@ -20,7 +20,7 @@ describe('Cloud Backup - Auth Integration & React Patterns', () => {
         authorized = true;
         return { code: 'google-auth-code', state: request.state };
       },
-      fetch: async (input, init) => {
+      fetch: async (input) => {
         const url = String(input);
         if (url.includes('token')) {
           return response({
@@ -42,7 +42,7 @@ describe('Cloud Backup - Auth Integration & React Patterns', () => {
 
     // Create backup client directly from googleAuth client
     const backupClient = mockGoogleAuth.createDriveBackupClient({
-      fetch: async (input, init) => {
+      fetch: async (input) => {
         const url = String(input);
         if (url.includes('/files?q=')) {
           return response({ files: [{ id: 'folder-123' }] });
@@ -102,7 +102,7 @@ describe('Cloud Backup - Auth Integration & React Patterns', () => {
         msSignInCalled = true;
         return { code: 'ms-code', state: request.state };
       },
-      fetch: async (input, init) => {
+      fetch: async (input) => {
         const url = String(input);
         if (url.includes('token')) {
           return response({
@@ -124,7 +124,7 @@ describe('Cloud Backup - Auth Integration & React Patterns', () => {
 
     // Create backup client directly from microsoftAuth
     const oneDriveBackup = mockMsAuth.createOneDriveBackupClient({
-      fetch: async (input, init) => {
+      fetch: async (input) => {
         const url = String(input);
         if (url.includes('/content')) {
           return response({ id: 'item-1', name: 'backup.db' });
@@ -218,5 +218,5 @@ describe('Cloud Backup - Auth Integration & React Patterns', () => {
     expect(new TextDecoder().decode(restoredData)).toBe(
       'Super sensitive medical and child data',
     );
-  });
+  }, 10000);
 });

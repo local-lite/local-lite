@@ -72,7 +72,9 @@ describe('Sync, Payment, Outbox & LiveQuery Regressions', () => {
         },
       },
     });
-    await expect(adapter.fetchChanges(0)).rejects.toThrow('database unavailable');
+    await expect(adapter.fetchChanges(0)).rejects.toThrow(
+      'database unavailable',
+    );
   });
 
   it('P0-1 & P1-1: PostgresRemoteAdapter qualifies updated_at in ON CONFLICT WHERE and uses LIMIT pageSize + 1', async () => {

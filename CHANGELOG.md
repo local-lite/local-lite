@@ -14,11 +14,37 @@ All notable changes to `local-lite` are documented in this file.
 - `SelfHostedRemoteAdapter.createStorageUploader()` rejects the old
   `defaultBucket` option. Use `bucket`. The standalone
   `createSelfHostedStorage()` factory still accepts `defaultBucket`.
-- `local-lite-server` dashboard configuration rejects `allowBackupImport`.
-  Use `enableBackupImport`.
-- `local-lite-server` no longer loads JSON dashboard configuration. Move
-  settings to `src/dashboard.config.ts` and remove `dashboard.config.json`;
-  cPanel builds bundle the TypeScript config as `dashboard.config.mjs`.
+- `local-lite-server` dashboard configuration uses `enableBackupImport` and
+  loads TypeScript/ESM config files (`src/dashboard.config.ts`,
+  `dashboard.config.ts`, `dashboard.config.mjs`); JSON config and
+  `allowBackupImport` tombstones have been removed.
+- **Client-side Nodemailer options removed:** `EmailConfig` and
+  `EmailDeliveryConfig` no longer accept `provider: 'nodemailer'` or
+  `transport`. Import `createNodemailerHandler` from `local-lite/server` for
+  server-side SMTP delivery.
+- **Convex RPC aliases removed from `SelfHostedRemoteAdapter`:** `call()` and
+  `queryRemote()` no longer rewrite legacy Convex RPC strings
+  (`convexBackups:listMyBackups`, `convexBackups:createBackup`, `email:send`,
+  `automations:listMine`, `automations:setEnabled`). Pass native paths
+  (`backups/list`, `backups/create`, `email`, `crons`, `crons/toggle`) or call
+  `listBackups()` / `listAutomations()`.
+- **Removed `getCryptoRandomBytes()` alias:** Removed from `local-lite/auth`
+  and `local-lite/auth/local`. Use `requireSecureRandomBytes()` (or
+  `getRandomBytes()` from `local-lite/keys`).
+- **Removed `SupabaseConfigOptions.deletedAtColumn`:** Removed the dead no-op
+  option; use `deletedColumn` and `deletedValue`.
+- **`local-lite-server` CLI, routes & dashboard defaults:**
+  - Removed undocumented `admin:create` CLI alias — use `admin:reset`.
+  - Removed unused `GET /api/endpoints` admin route.
+  - Replaced app-specific default dashboard exclusions (`profiles`,
+    `payment_message_receipts`, `gallery_images`, `reminder_logs`,
+    `message_templates`, `house_number`, `unit_number`) with generic defaults
+    (`excludedDataBrowserTables: ['audit_logs']`,
+    `excludedDataBrowserColumns: ['*_id', '*_at', 'metadata']`). Move
+    app-specific exclusions to `src/dashboard.config.ts`.
+- **`local-lite-cloud` env vars standardized:** `startCloudServer()` now reads
+  `LOCAL_LITE_CLOUD_DB_PATH` and `LOCAL_LITE_CLOUD_ADMIN_TOKEN` directly
+  without falling back to `DB_PATH` or `SERVER_API_KEY`.
 
 ## [4.0.0] - 2026-12-05
 

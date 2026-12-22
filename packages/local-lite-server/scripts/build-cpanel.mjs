@@ -6,12 +6,6 @@ const cwd = process.cwd();
 const pkgRoot = path.resolve(import.meta.dirname, '..');
 const outDir = path.resolve(cwd, process.argv[2] || 'dist/cpanel');
 
-if (fs.existsSync(path.resolve(cwd, 'dashboard.config.json'))) {
-  throw new Error(
-    'JSON dashboard config is not supported. Move its settings to src/dashboard.config.ts and remove dashboard.config.json.',
-  );
-}
-
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 

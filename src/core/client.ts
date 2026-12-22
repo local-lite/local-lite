@@ -140,7 +140,6 @@ export interface LocalFirstClientConfig extends SyncTransportOptions {
   remote: RemoteDBAdapter;
   conflictResolver?:
     ConflictStrategy | ConflictResolver | ManualConflictResolverConfig;
-  primaryKey?: string;
   tables?: string[];
   relationships?: RelationshipDefinition[];
   schemaMigrations?: SchemaMigration[];
@@ -704,6 +703,14 @@ export class TransactionalClient {
     await this.mutate(tableName, rowId, 'DELETE', null, options);
   }
 
+  async deleteLocal(
+    tableName: string,
+    rowId: string,
+    options: MutateOptions = {},
+  ): Promise<void> {
+    await this.delete(tableName, rowId, { ...options, skipOutbox: true });
+  }
+
   async findById<T = Record<string, unknown>>(
     tableName: string,
     id: string,
@@ -734,6 +741,12 @@ export class TransactionalClient {
     );
   }
 
+  /**
+   * Reads records from a local SQLite table without requiring manual SQL.
+   * Supports where filtering with rich operators ($in, $gt, $contains, $or, etc.), order, limit, and offset.
+   * Pushes simple equality where clauses down to SQLite for high performance, with memory fallback.
+   * Gracefully returns [] if table or columns have not been populated yet on empty schemas.
+   */
   async findMany<T = Record<string, unknown>>(
     tableName: string,
     options?: QueryOptions,
@@ -1862,12 +1875,14 @@ export class LocalFirstClient {
     await this.mutate(tableName, rowId, 'DELETE', null, options);
   }
 
-  /**
-   * Reads records from a local SQLite table without requiring manual SQL.
-   * Supports where filtering with rich operators ($in, $gt, $contains, $or, etc.), order, limit, and offset.
-   * Pushes simple equality where clauses down to SQLite for high performance, with memory fallback.
-   * Gracefully returns [] if table or columns have not been populated yet on empty schemas.
-   *
+  async deleteLocal(
+    tableName: string,
+    rowId: string,
+    options: MutateOptions = {},
+  ): Promise<void> {
+    await this.delete(tableName, rowId, { ...options, skipOutbox: true });
+  }
+
   /**
    * Executes a raw relational SQL query with parameters directly against SQLite.
    * Enables complex multi-table JOINs, GROUP BY aggregations (COUNT, SUM, AVG), CTEs, and window functions.
@@ -2051,6 +2066,12 @@ export class LocalFirstClient {
     return result;
   }
 
+  /**
+   * Reads records from a local SQLite table without requiring manual SQL.
+   * Supports where filtering with rich operators ($in, $gt, $contains, $or, etc.), order, limit, and offset.
+   * Pushes simple equality where clauses down to SQLite for high performance, with memory fallback.
+   * Gracefully returns [] if table or columns have not been populated yet on empty schemas.
+   */
   async findMany<T = Record<string, unknown>>(
     tableName: string,
     options?: QueryOptions,

@@ -19,7 +19,7 @@ import {
   upsertTableRow,
 } from '../../core/changes.js';
 import { extractAuthToken, safeEqual } from '../../core/http.js';
-import { createAdminSession } from '../adminSession.js';
+import type { createAdminSession } from '../adminSession.js';
 import { clampLimit } from '../../core/sql.js';
 import type { LensRegistry } from '../../db/lenses.js';
 import type { ProjectionRegistry } from '../../db/projections.js';
@@ -45,6 +45,7 @@ export const DASHBOARD_SPA_PATHS = new Set([
 
 export function dashboardRoutes(deps: {
   authCtx: AuthContext;
+  adminSession: ReturnType<typeof createAdminSession>;
   db: SqlExecutor;
   settings: ServerSettings;
   schema: SchemaDictionary;
@@ -59,6 +60,7 @@ export function dashboardRoutes(deps: {
 }) {
   const {
     authCtx,
+    adminSession,
     db,
     settings,
     schema,
@@ -83,8 +85,6 @@ export function dashboardRoutes(deps: {
     outbox: { pending: number; delivered: number; deadLetter: number };
     tables: Array<{ name: string; count: number }>;
   } | null = null;
-
-  const adminSession = createAdminSession(settings, db, apiKeys);
 
   const requireAdmin = async (request: Request) => {
     const session = await adminSession.authenticate(request);
@@ -196,38 +196,6 @@ export function dashboardRoutes(deps: {
         const gate = await requireAdmin(request);
         if (gate.error) return gate.error;
         return Response.json(await getDashboardConfig());
-      },
-    },
-    '/api/endpoints': {
-      GET: async ({ request }: { request: Request }) => {
-        const gate = await requireAdmin(request);
-        if (gate.error) return gate.error;
-        const endpoints = [
-          { method: 'GET', path: '/health', group: 'core' },
-          { method: 'GET', path: '/sync', group: 'sync' },
-          { method: 'POST', path: '/sync', group: 'sync' },
-          { method: 'POST', path: '/sync/backups/import', group: 'sync' },
-          { method: 'GET', path: '/sync/events', group: 'realtime' },
-          { method: 'WS', path: '/ws', group: 'realtime' },
-          { method: 'POST', path: '/auth/*', group: 'auth' },
-          { method: 'POST', path: '/email', group: 'email' },
-          ...[...lenses.keys()].map((name) => ({
-            method: 'GET',
-            path: `/sync/lens/${name}`,
-            group: 'lenses',
-          })),
-          ...[...lenses.keys()].map((name) => ({
-            method: 'GET',
-            path: `/sync/snapshot/${name}`,
-            group: 'lenses',
-          })),
-          ...cmdRuntime.list().map((c) => ({
-            method: 'POST',
-            path: `/cmd/${c.name}`,
-            group: 'commands',
-          })),
-        ];
-        return Response.json({ endpoints });
       },
     },
     '/assets/*': {

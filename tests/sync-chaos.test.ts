@@ -38,7 +38,11 @@ describe('Sync Chaos Invariants', () => {
   it(`chaos iteration ${CHAOS_ITERATION}: survives rapid online/offline toggling`, async () => {
     // Insert initial data
     for (let i = 0; i < 10; i++) {
-      await client.insert('items', { id: `item-${i}`, title: `Item ${i}`, synced: false });
+      await client.insert('items', {
+        id: `item-${i}`,
+        title: `Item ${i}`,
+        synced: false,
+      });
     }
 
     // Toggle network rapidly
@@ -47,7 +51,11 @@ describe('Sync Chaos Invariants', () => {
       await new Promise((r) => setTimeout(r, 50));
 
       // Write while offline
-      await client.insert('items', { id: `offline-${cycle}`, title: `Offline ${cycle}`, synced: false });
+      await client.insert('items', {
+        id: `offline-${cycle}`,
+        title: `Offline ${cycle}`,
+        synced: false,
+      });
 
       network.setOnline(true);
       await new Promise((r) => setTimeout(r, 50));
@@ -63,13 +71,20 @@ describe('Sync Chaos Invariants', () => {
   });
 
   it(`chaos iteration ${CHAOS_ITERATION}: handles concurrent mutations during sync`, async () => {
-    await client.insert('notes', { id: 'note-1', content: 'Initial', version: 1 });
+    await client.insert('notes', {
+      id: 'note-1',
+      content: 'Initial',
+      version: 1,
+    });
 
     // Start sync
     const syncPromise = client.syncWorker.pushLocalChanges();
 
     // Mutate during sync
-    await client.update('notes', 'note-1', { content: 'During sync', version: 2 });
+    await client.update('notes', 'note-1', {
+      content: 'During sync',
+      version: 2,
+    });
 
     await syncPromise;
     await new Promise((r) => setTimeout(r, 100));
@@ -131,7 +146,11 @@ describe('Sync Chaos Invariants', () => {
   });
 
   it(`chaos iteration ${CHAOS_ITERATION}: maintains consistency under conflict resolution`, async () => {
-    await client.insert('items', { id: 'conflict-1', value: 'local', version: 1 });
+    await client.insert('items', {
+      id: 'conflict-1',
+      value: 'local',
+      version: 1,
+    });
 
     // Simulate remote change by emitting live changes
     remote.emitLiveChanges({
@@ -148,16 +167,116 @@ describe('Sync Chaos Invariants', () => {
     });
 
     // Local change
-    await client.update('items', 'conflict-1', { value: 'local-updated', version: 3 });
+    await client.update('items', 'conflict-1', {
+      value: 'local-updated',
+      version: 3,
+    });
 
     await client.syncWorker.pushLocalChanges();
     await client.syncWorker.pullRemoteChanges();
     await new Promise((r) => setTimeout(r, 200));
 
-    const items = await client.from('items').where({ id: 'conflict-1' }).execute();
+    const items = await client
+      .from('items')
+      .where({ id: 'conflict-1' })
+      .execute();
     expect(items.length).toBe(1);
     // LWW should apply
     expect(items[0].version).toBeGreaterThanOrEqual(2);
+  });
+
+  it(`chaos iteration ${CHAOS_ITERATION}: live query survives concurrent insert & toggle`, async () => {
+    // Insert initial data (like the first test)
+    for (let i = 0; i < 10; i++) {
+      await client.insert('items', {
+        id: `item-${i}`,
+        title: `Item ${i}`,
+        synced: false,
+      });
+    }
+
+    // Initial query to prime cache
+    const initialData = await client.findMany('items', {});
+    expect(initialData.length).toBeGreaterThanOrEqual(10);
+
+    // Insert data while live query is active
+    await client.insert('items', {
+      id: 'live-1',
+      title: 'Live Item',
+      synced: false,
+    });
+
+    // Toggle network off/on rapidly
+    for (let i = 0; i < 3; i++) {
+      network.setOnline(false);
+      await new Promise((r) => setTimeout(r, 30));
+      await client.insert('items', {
+        id: `offline-${i}`,
+        title: `Offline ${i}`,
+        synced: false,
+      });
+      network.setOnline(true);
+      await new Promise((r) => setTimeout(r, 30));
+    }
+
+    // Trigger sync
+    await client.syncWorker.pushLocalChanges();
+    await new Promise((r) => setTimeout(r, 200));
+
+    // Verify query picked up all items via refetch (simulating live query refresh)
+    const items = await client.findMany('items', {});
+    expect(items.length).toBeGreaterThanOrEqual(14); // 10 initial + 1 live + 3 offline
+  });
+
+  it(`chaos iteration ${CHAOS_ITERATION}: live row update reflects concurrent changes`, async () => {
+    await client.insert('items', { id: 'row-1', title: 'Original', value: 1 });
+
+    // Initial row fetch (simulating live row query initial load)
+    const initialRow = await client.findById('items', 'row-1');
+    expect(initialRow?.title).toBe('Original');
+
+    // Update the row while live query is active
+    await client.update('items', 'row-1', { title: 'Updated', value: 99 });
+
+    // Wait for sync and refetch
+    await client.syncWorker.pushLocalChanges();
+    await new Promise((r) => setTimeout(r, 100));
+
+    // Verify the row reflects the update (simulating live row refetch)
+    const row = await client.findById('items', 'row-1');
+    expect(row?.title).toBe('Updated');
+    expect(row?.value).toBe(99);
+  });
+
+  it(`chaos iteration ${CHAOS_ITERATION}: live queries survive client restart`, async () => {
+    // Insert data
+    await client.insert('items', {
+      id: 'persist-1',
+      title: 'Persistent',
+      synced: false,
+    });
+
+    // Close and reopen client
+    await client.close();
+
+    const client2 = new LocalFirstClient({
+      local: db,
+      remote: new MemoryDemoRemoteAdapter(50),
+      network: new DefaultNetworkStatusProvider(true),
+      tables: ['items'],
+      autoSchema: true,
+      multiTab: false,
+      coalesceOutbox: true,
+      conflictResolver: 'last-write-wins',
+    });
+
+    await client2.initialize();
+
+    // Live query should pick up the data
+    const items = await client2.from('items').execute();
+    expect(items.length).toBeGreaterThanOrEqual(1);
+
+    await client2.close();
   });
 
   it(`chaos iteration ${CHAOS_ITERATION}: outbox cleanup after successful sync`, async () => {

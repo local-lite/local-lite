@@ -127,19 +127,9 @@ function Sidebar({
       </div>
       <nav>
         <p className="nav-label">MANAGE</p>
-        <button className="nav-item active">
-          <Icon name="grid" /> Overview
-        </button>
-        <button className="nav-item" onClick={onProjects}>
+        <button className="nav-item active" onClick={onProjects}>
           <Icon name="layers" /> Projects{' '}
           <span className="nav-count">{projects.length}</span>
-        </button>
-        <button className="nav-item">
-          <Icon name="activity" /> Activity
-        </button>
-        <p className="nav-label second">SYSTEM</p>
-        <button className="nav-item">
-          <Icon name="settings" /> Settings
         </button>
       </nav>
       <div className="sidebar-bottom">
