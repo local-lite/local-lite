@@ -38,7 +38,7 @@
   },
   "files": ["dist", "dashboard/dist", "README.md", "LICENSE"],
   "dependencies": {
-    "local-lite": "^4.1.0",
+    "local-lite": "^4.1.4",
     "local-lite-server": "^0.3.3"
   },
   "scripts": {
